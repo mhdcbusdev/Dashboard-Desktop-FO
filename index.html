@@ -24,7 +24,7 @@ body::before {
   content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='30' cy='30' r='1.2' fill='%23B09060' opacity='0.12'/%3E%3Ccircle cx='80' cy='15' r='0.8' fill='%23A08050' opacity='0.1'/%3E%3Ccircle cx='55' cy='70' r='1' fill='%23B09060' opacity='0.09'/%3E%3Ccircle cx='10' cy='90' r='0.9' fill='%23A08050' opacity='0.11'/%3E%3Ccircle cx='100' cy='80' r='0.7' fill='%23B09060' opacity='0.1'/%3E%3C/svg%3E");
 }
-.shell { position:relative; z-index:1; display:grid; grid-template-columns:190px 1fr 258px; grid-template-rows:48px 1fr 34px; height:100vh; }
+.shell { position:relative; z-index:1; display:grid; grid-template-columns:190px 1fr 258px; grid-template-rows:48px 1fr; height:100vh; }
 
 /* HEADER */
 .header { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; padding:0 18px; background:var(--white); border-bottom:1px solid var(--border-soft); box-shadow:var(--shadow-xs); }
@@ -214,17 +214,7 @@ body::before {
   <div class="stickies" id="stickies">
     <div class="sticky y" style="transform:rotate(-1.3deg)">
       <div class="sticky-tape"></div>
-      <textarea class="sticky-text">Input data Myobrace wajib via MNET sebelum konsultasi kedua!</textarea>
-      <button class="sticky-del" onclick="delNote(this)">✕</button>
-    </div>
-    <div class="sticky p" style="transform:rotate(0.9deg)">
-      <div class="sticky-pin" style="background:radial-gradient(circle at 35% 30%,#FF8099,#C02050)"></div>
-      <textarea class="sticky-text">Training bulanan: Rabu 18 Des, pukul 14.00</textarea>
-      <button class="sticky-del" onclick="delNote(this)">✕</button>
-    </div>
-    <div class="sticky b" style="transform:rotate(-0.5deg)">
-      <div class="sticky-tape" style="left:40%"></div>
-      <textarea class="sticky-text">Update tarif scaling berlaku 1 Jan 2027</textarea>
+      <textarea class="sticky-text">Semangat bekerja, team! 🤩</textarea>
       <button class="sticky-del" onclick="delNote(this)">✕</button>
     </div>
   </div>
@@ -236,56 +226,8 @@ body::before {
   <!-- Treatment Guide -->
   <div>
     <div class="sec-title">Treatment Guide</div>
-    <div class="polaroid-row">
-
-      <div class="polaroid" onclick="openTreat('myobrace')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#80D4A0,#309060)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#E0F5E8,#C0E8D0)">🦷</div>
-          <div class="p-label">Myobrace</div>
-        </div>
-      </div>
-
-      <div class="polaroid" onclick="openTreat('braceup')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#80B8F0,#3070C0)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#E0F0FF,#C0D8F5)">😁</div>
-          <div class="p-label">Brace Up</div>
-        </div>
-      </div>
-
-      <div class="polaroid" onclick="openTreat('firstsmile')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#FFB860,#C07020)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#FFF0D8,#FFE0B0)">🌟</div>
-          <div class="p-label">First Smile</div>
-        </div>
-      </div>
-
-      <div class="polaroid" onclick="openTreat('comfortair')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#C0A0F0,#7050C0)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#F0E8FF,#E0D0F8)">✨</div>
-          <div class="p-label">Comfort Air</div>
-        </div>
-      </div>
-
-      <div class="polaroid" onclick="openTreat('implant')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#90B8F0,#3060C0)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#E8F0FF,#CCDAFF)">🦴</div>
-          <div class="p-label">Implant</div>
-        </div>
-      </div>
-
-      <div class="polaroid" onclick="openTreat('specialneeds')">
-        <div class="p-pin" style="background:radial-gradient(circle at 35% 30%,#FF9090,#C02040)"></div>
-        <div class="p-frame">
-          <div class="p-img" style="background:linear-gradient(145deg,#FFE8F0,#FFD0E0)">🧡</div>
-          <div class="p-label">Special Needs</div>
-        </div>
-      </div>
-
+    <div class="polaroid-row" id="treat-row">
+      <div style="padding:10px 2px;color:var(--text-muted);font-size:11px">Memuat treatment…</div>
     </div>
   </div>
 
@@ -296,33 +238,25 @@ body::before {
       <div class="launcher-sub">Your everyday work essentials</div>
     </div>
     <div class="app-row">
-      <a class="app-btn" href="https://klinik-dev.mnet.web.id/" target="_blank">
-        <div class="app-sq app-mnet"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(255,255,255,0.22)"/><text x="13" y="18" font-size="13" font-weight="900" text-anchor="middle" fill="white" font-family="sans-serif">M</text></svg></div>
-        <div class="app-nm">MNET</div>
+      <a class="app-btn" href="https://klinik.mnet.web.id/" target="_blank">
+        <div class="app-sq" style="background:linear-gradient(145deg,#F0A030,#D47820);font-size:18px">M</div>
+        <div class="app-nm">New Mnet</div>
       </a>
-      <a class="app-btn" href="#" target="_blank">
-        <div class="app-sq app-teams"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="5" y="8" width="11" height="10" rx="2.5" fill="rgba(255,255,255,0.3)"/><rect x="10" y="6" width="11" height="10" rx="2.5" fill="rgba(255,255,255,0.5)"/></svg></div>
-        <div class="app-nm">Teams</div>
+      <a class="app-btn" href="https://admisi.mnet.web.id/" target="_blank">
+        <div class="app-sq" style="background:linear-gradient(145deg,#5055C8,#3A3FA8);font-size:18px">A</div>
+        <div class="app-nm">Mnet Admisi</div>
       </a>
-      <a class="app-btn" href="#" target="_blank">
-        <div class="app-sq app-qontak"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 9 Q13 4 21 9 L21 17 Q13 22 5 17Z" fill="rgba(255,255,255,0.28)"/><circle cx="13" cy="13" r="3.5" fill="rgba(255,255,255,0.7)"/></svg></div>
-        <div class="app-nm">Qontak</div>
+      <a class="app-btn" href="https://kasir.mnet.web.id/" target="_blank">
+        <div class="app-sq" style="background:linear-gradient(145deg,#20B858,#148040);font-size:18px">K</div>
+        <div class="app-nm">Mnet Kasir</div>
       </a>
-      <a class="app-btn" href="#" target="_blank">
-        <div class="app-sq app-lms"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="5" width="14" height="16" rx="2.5" fill="rgba(255,255,255,0.3)"/><line x1="9" y1="10" x2="17" y2="10" stroke="white" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="13" x2="17" y2="13" stroke="white" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="16" x2="13" y2="16" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-        <div class="app-nm">LMS Training</div>
+      <a class="app-btn" href="https://dokter.mnet.web.id/" target="_blank">
+        <div class="app-sq" style="background:linear-gradient(145deg,#8060D0,#5838A8);font-size:18px">D</div>
+        <div class="app-nm">Mnet Dokter</div>
       </a>
-      <a class="app-btn" href="#" target="_blank">
-        <div class="app-sq app-bni"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="5" y="10" width="16" height="9" rx="2" fill="rgba(255,255,255,0.28)"/><text x="13" y="17" font-size="8.5" font-weight="900" text-anchor="middle" fill="white" font-family="sans-serif">BNI</text></svg></div>
-        <div class="app-nm">BNI Life</div>
-      </a>
-      <a class="app-btn" href="#" target="_blank">
-        <div class="app-sq app-ge"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 5 L20 9 L20 17 Q13 22 6 17 L6 9Z" fill="rgba(255,255,255,0.25)"/><text x="13" y="16" font-size="8" font-weight="900" text-anchor="middle" fill="white" font-family="sans-serif">GE</text></svg></div>
-        <div class="app-nm">Great Eastern</div>
-      </a>
-      <a class="app-btn" href="https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools" target="_blank">
-        <div class="app-sq app-sop"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="4" width="14" height="18" rx="2.5" fill="rgba(255,255,255,0.28)"/><line x1="9" y1="9" x2="17" y2="9" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="12" x2="17" y2="12" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="15" x2="14" y2="15" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-        <div class="app-nm">SOP & Dok</div>
+      <a class="app-btn" href="https://mhdcbusdev.github.io/Rapor-Gigi-Anak/input.html" target="_blank">
+        <div class="app-sq" style="background:linear-gradient(145deg,#E84060,#C01840);font-size:18px">R</div>
+        <div class="app-nm">Rapor Field Trip</div>
       </a>
     </div>
 
@@ -334,7 +268,7 @@ body::before {
 
   <!-- Resource Folders -->
   <div>
-    <div class="sec-title">Resource Center</div>
+    <div class="sec-title" style="margin-bottom:20px">Resource Center</div>
     <div class="folders-row">
       <div style="padding:10px 2px;color:var(--text-muted);font-size:11px">Memuat resource…</div>
     </div>
@@ -363,17 +297,6 @@ body::before {
   </div>
 </div>
 
-<!-- FOOTER -->
-<footer class="footer">
-  <span style="font-weight:700;color:var(--text-soft)">MHDC Group</span>
-  <span class="f-sep">·</span>
-  <a class="f-link" href="https://klinik-dev.mnet.web.id/" target="_blank">MNET</a>
-  <span class="f-sep">·</span>
-  <a class="f-link" href="https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools" target="_blank">Communication Tools</a>
-  <span class="f-sep">·</span>
-  <a class="f-link" href="#" target="_blank">SOP Lengkap</a>
-  <span style="margin-left:auto;font-size:10px;color:var(--text-muted)" id="last-upd">—</span>
-</footer>
 
 </div><!-- /shell -->
 
@@ -417,7 +340,7 @@ function tick(){
   document.getElementById('hdate').textContent=dstr;
 }
 tick(); setInterval(tick,1000);
-document.getElementById('last-upd').textContent='Update: '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+(function(){var _u=document.getElementById('last-upd'); if(_u) _u.textContent='Update: '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});})();
 
 // Notes
 const NC=['y','p','b','g'],NR=['-1.3deg','1deg','-0.6deg','1.4deg'];
@@ -466,65 +389,20 @@ function rmSc(e,idx){e.preventDefault();e.stopPropagation();const list=scLoad();
 document.getElementById('sc-url').addEventListener('keydown',e=>{if(e.key==='Enter')saveShortcut();});
 scRender();  // tampilkan shortcut tersimpan saat halaman dibuka
 
-// Treatments
-const COMM='https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools';
-const TR={
-  myobrace:{t:'Myobrace / My-O Therapy',b:'Ortodonti Dini · Medikids',s:[
-    {n:1,nm:'Pasien Datang',d:'Dari indikasi medis dokter GP/SP atau iklan/rekomendasi. Educator PRG menjelaskan gambaran dan komitmen perawatan My-O Therapy.',p:true},
-    {n:2,nm:'Administrasi & Foto',d:'Foto profil wajah, foto intra oral, foto panoramik*. Dimasukkan ke dokumentasi folder foto before-after.'},
-    {n:3,nm:'Konsultasi Dokter & Informed Consent',d:'Konsultasi dengan dokter gigi spesialis, pasien TTD informed consent, dokter isi Form MOE & pencetakan gigi.',l:'📄 Communication Tools Myobrace →',h:COMM},
-    {n:4,nm:'Pemasangan & Instruksi Myobrace',d:'Dokter SP memasang myobrace + instruksi. PRG jelaskan komitmen penggunaan, fungsi workbook, akses video My-O Therapy Activities.',l:'🎥 My-O Therapy Activities →',h:'#'},
-    {n:5,nm:'Kontrol Bulanan',d:'Kontrol latihan online/offline dengan educator PRG setiap 1 bulan.'},
-    {n:6,nm:'Kontrol 3 Bulanan',d:'Kontrol dengan dokter gigi spesialis, foto intra oral & profil oleh Educator untuk arsip database foto.'},
-  ]},
-  braceup:{t:'Brace Up',b:'Ortodonti',s:[
-    {n:1,nm:'Konsultasi & Rontgen',d:'Pemeriksaan lengkap, rontgen panoramik/cephalometri, edukasi biaya.',l:'📄 Communication Tools →',h:COMM,p:true},
-    {n:2,nm:'Pencabutan (jika perlu)',d:'Ekstraksi premolar sesuai rencana perawatan ortodonti.'},
-    {n:3,nm:'Pemasangan Bracket',d:'Bonding bracket metal/clear, pemasangan archwire awal.'},
-    {n:4,nm:'Kontrol Bulanan',d:'Penggantian wire, adjustment, pemantauan pergerakan gigi.'},
-    {n:5,nm:'Lepas Bracket & Retensi',d:'Debonding, foto akhir, pemasangan retainer.'},
-  ]},
-  firstsmile:{t:'First Smile',b:'Medikids',s:[
-    {n:1,nm:'Kunjungan Pertama',d:'Pemeriksaan awal anak, edukasi orang tua, dokumentasi gigi susu.',l:'📄 Communication Tools →',h:COMM,p:true},
-    {n:2,nm:'Dental Education',d:'Edukasi cara sikat gigi, diet, kebiasaan baik untuk anak.'},
-    {n:3,nm:'Perawatan Gigi Susu',d:'Scaling, fissure sealant, fluoride, penambalan sesuai kebutuhan.'},
-    {n:4,nm:'Kontrol 6 Bulan',d:'Pemeriksaan rutin, dokumentasi tumbuh kembang gigi permanen.'},
-  ]},
-  comfortair:{t:'Comfort Air Scaling',b:'Preventif',s:[
-    {n:1,nm:'Konsultasi & Pemeriksaan',d:'Pemeriksaan jaringan periodontal, penjelasan prosedur Air Scaling.',l:'📄 Communication Tools →',h:COMM,p:true},
-    {n:2,nm:'Prosedur Scaling',d:'Air scaling minimally invasive, lebih nyaman dari ultrasonic konvensional.'},
-    {n:3,nm:'Pasca Perawatan',d:'Instruksi post-scaling, rekomendasi jadwal kontrol berikutnya.'},
-    {n:4,nm:'Maintenance 6 Bulan',d:'Scaling rutin, pemantauan kesehatan periodontal jangka panjang.'},
-  ]},
-  implant:{t:'Implant Gigi',b:'ImplanKu · MHDC',s:[
-    {n:1,nm:'Konsultasi Awal',d:'Pemeriksaan kondisi & diskusi rencana perawatan. PRG: dokumentasi foto ekstraoral & intraoral, isi form treatment plan setelah pemeriksaan selesai.',l:'📄 Communication Tools Implant →',h:COMM,p:true},
-    {n:2,nm:'Pemeriksaan Penunjang',d:'Rontgen CBCT untuk gambaran kondisi tulang dan struktur gigi. FO: jadwalkan pasien rontgen.'},
-    {n:3,nm:'Hari H Pemasangan Implan',d:'PRG: informed consent, foto before-after, dokumentasi ke folder. FO: informasikan jadwal selanjutnya, follow up H+1.'},
-    {n:4,nm:'Proses Penyatuan Implan',d:'Follow-up H+1, kontrol, edukasi pascatindakan. FO/WA: informasikan jadwal kontrol berikutnya.'},
-    {n:5,nm:'Pemasangan Abutment',d:'PRG: informed consent, foto before-after, dokumentasi ke folder. FO: informasikan jadwal kontrol, follow up H+1.'},
-    {n:6,nm:'Pemasangan Crown',d:'Foto before-after, edukasi aftercare + next control. FO: bantu follow up terkait kontrol rutin sesuai anjuran dokter.',l:'📊 Pilihan Crown & Jenis Implan →',h:COMM},
-  ]},
-  specialneeds:{t:'Special Needs',b:'Layanan Khusus',s:[
-    {n:1,nm:'Asesmen Awal',d:'Penilaian kebutuhan khusus pasien, koordinasi dengan keluarga/wali.',l:'📄 Communication Tools →',h:COMM,p:true},
-    {n:2,nm:'Rencana Perawatan Individual',d:'Penyesuaian protokol, persiapan alat, komunikasi tim.'},
-    {n:3,nm:'Desensitisasi (jika perlu)',d:'Sesi adaptasi lingkungan klinik sebelum perawatan utama.'},
-    {n:4,nm:'Perawatan & Follow-up',d:'Eksekusi perawatan trauma-informed, dokumentasi lengkap.'},
-  ]}
-};
-
+// Treatments — data dari Google Sheet (tab "Treatment"), diisi oleh loadTreatments() di bawah
+let TR_MAP={};
 function openTreat(id){
-  const t=TR[id];
+  const t=TR_MAP[id]; if(!t) return;
   document.getElementById('tm-title').textContent=t.t;
-  document.getElementById('tm-badge').textContent=t.b;
-  document.getElementById('tm-steps').innerHTML=t.s.map(s=>`
-    <div class="m-step ${s.p?'prio':''}">
-      <div class="m-num">${s.n}</div>
-      <div class="m-step-body">
-        <div class="m-step-nm">${s.nm}</div>
-        <div class="m-step-desc">${s.d}</div>
-        ${s.l?`<a class="m-link" href="${s.h}" target="_blank">${s.l}</a>`:''}
-      </div>
-    </div>`).join('');
+  document.getElementById('tm-badge').textContent=t.b||'';
+  document.getElementById('tm-steps').innerHTML=(t.s||[]).map(s=>
+    '<div class="m-step '+(s.p?'prio':'')+'">'+
+      '<div class="m-num">'+esc(s.n)+'</div>'+
+      '<div class="m-step-body">'+
+        '<div class="m-step-nm">'+esc(s.nm)+'</div>'+
+        '<div class="m-step-desc">'+esc(s.d)+'</div>'+
+        (s.l?'<a class="m-link" href="'+esc(s.h||'#')+'" target="_blank">'+esc(s.l)+'</a>':'')+
+      '</div></div>').join('');
   document.getElementById('treat-modal').classList.add('open');
 }
 function closeTM(e){if(e.target===document.getElementById('treat-modal'))document.getElementById('treat-modal').classList.remove('open');}
@@ -541,10 +419,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 // ════════════════════════════════════════════════════════════
 const DATA_URL = (window.MHDC_CONFIG && window.MHDC_CONFIG.DATA_URL) || '';
 
-const CT = 'Type';   // kolom jenis di Google Sheet: Campaign / Event / Resource
+const CT = 'Type';   // kolom jenis di Google Sheet: Campaign / Event / Resource / Shortcut
 let ALL = [];
+let TREAT = [];      // data tab "Treatment"
 
 const isActive = v => v===1 || v===true || v==='Yes' || v==='yes' || v==='YES' || v==='active';
+const isUrl = s => /^https?:\/\//i.test(String(s||''));
+const slugify = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'x';
 
 async function fetchData(){
   // cache-buster + no-store WAJIB, kalau tidak browser baca data lama
@@ -553,6 +434,7 @@ async function fetchData(){
   if(!res.ok) throw new Error('HTTP ' + res.status);
   const j = await res.json();
   ALL = j.value || j.items || (Array.isArray(j) ? j : []);
+  TREAT = j.treatment || [];
 }
 const pick = type => ALL
   .filter(i => (i['Type']||i['Contect Type']||i.ContectType||i['Contect_x0020_Type'])===type && isActive(i.IsActive))
@@ -571,6 +453,11 @@ function loadCampaigns(){
     (f.StartDate?' · '+fmtDate(f.StartDate):'')+(f.EndDate?' – '+fmtDate(f.EndDate):'');
   if(f.FeaturedImage){const w=document.querySelector('.feat-card');
     w.style.backgroundImage='url('+f.FeaturedImage+')';w.style.backgroundSize='cover';w.style.backgroundPosition='center';}
+  // ikon/gambar featured: kolom "Icon" di Sheet -> emoji atau link gambar (https://...)
+  const emo=document.querySelector('.feat-emoji');
+  if(emo && f.Icon){ emo.innerHTML = isUrl(f.Icon)
+    ? '<img src="'+esc(f.Icon)+'" alt="" style="width:42px;height:42px;object-fit:contain">'
+    : esc(f.Icon); }
   if(f.URL){const fc=document.querySelector('.feat-card');fc.style.cursor='pointer';fc.onclick=()=>window.open(f.URL,'_blank');}
   const rest=items.filter(i=>i!==f);
   if(rest.length) document.querySelector('.camp-list').innerHTML=rest.map(it=>
@@ -590,12 +477,49 @@ function loadEvents(){
   }).join('');
 }
 function loadResources(){
-  const items=pick('Resource'); if(!items.length) return;
-  const icons=['🦷','📖','💬','📂','📋'], cls=['folder-cat','folder-sop','folder-comm','folder-cat','folder-sop'];
-  document.querySelector('.folders-row').innerHTML=items.map((it,i)=>
-    '<a class="folder '+(cls[i]||'folder-cat')+'" href="'+(it.URL||'#')+'" target="_blank"><div class="folder-body"><div class="folder-tab"></div>'+
-    '<div class="folder-shape"><div class="folder-icon-wrap">'+(icons[i]||'📂')+'</div><div class="folder-txt"><div class="folder-nm">'+it.Title+
-    '</div><div class="folder-sub">'+(it.Subtitle||'')+'</div></div><div class="folder-arr">›</div></div></div></a>').join('');
+  const box=document.querySelector('.folders-row'); if(!box) return;
+  const items=pick('Resource');
+  if(!items.length){ box.innerHTML=''; return; }   // isi default dihapus; diisi dari Sheet
+  const cls=['folder-cat','folder-sop','folder-comm'];   // warna folder (gilir), TANPA ikon
+  box.innerHTML=items.map((it,i)=>
+    '<a class="folder '+cls[i%cls.length]+'" href="'+esc(it.URL||'#')+'" target="_blank"><div class="folder-body"><div class="folder-tab"></div>'+
+    '<div class="folder-shape"><div class="folder-txt"><div class="folder-nm">'+esc(it.Title)+
+    '</div><div class="folder-sub">'+esc(it.Subtitle||'')+'</div></div><div class="folder-arr">›</div></div></div></a>').join('');
+}
+// Treatment Guide dari tab "Treatment" di Google Sheet (step per step + hyperlink)
+function loadTreatments(){
+  const row=document.getElementById('treat-row'); if(!row) return;
+  TR_MAP={};
+  const order=[], groups={};
+  (TREAT||[]).forEach(r=>{
+    if(r.IsActive!==undefined && r.IsActive!=='' && r.IsActive!==null && !isActive(r.IsActive)) return; // skip IsActive=No
+    const name=String(r.Treatment||'').trim(); if(!name) return;
+    const id=slugify(name);
+    if(!groups[id]){ groups[id]={t:name,b:(r.Badge||''),icon:(r.Icon||''),ord:(Number(r.CardOrder)||999),s:[]}; order.push(id); }
+    const g=groups[id];
+    if(!g.b && r.Badge) g.b=r.Badge;
+    if(!g.icon && r.Icon) g.icon=r.Icon;
+    if(g.ord===999 && r.CardOrder) g.ord=Number(r.CardOrder)||999;
+    if(r.StepTitle || r.StepDesc){
+      g.s.push({ n:(r.StepNo||g.s.length+1), nm:(r.StepTitle||''), d:(r.StepDesc||''),
+                 l:(r.LinkLabel||''), h:(r.LinkURL||''), p:isActive(r.Priority) });
+    }
+  });
+  if(!order.length){ row.innerHTML='<div style="padding:10px 2px;color:var(--text-muted);font-size:11px">Belum ada treatment</div>'; return; }
+  order.sort((a,b)=>groups[a].ord-groups[b].ord);
+  order.forEach(id=>{ groups[id].s.sort((x,y)=>(Number(x.n)||0)-(Number(y.n)||0)); TR_MAP[id]=groups[id]; });
+  const bg=['#E0F5E8','#E0F0FF','#FFF0D8','#F0E8FF','#E8F0FF','#FFE8F0','#FDF5D0'];
+  const pin=['#309060','#3070C0','#C07020','#7050C0','#3060C0','#C02040','#C0960A'];
+  row.innerHTML=order.map((id,i)=>{
+    const g=groups[id];
+    const imgStyle = isUrl(g.icon) ? 'background:url('+esc(g.icon)+') center/cover'
+                                   : 'background:linear-gradient(145deg,'+bg[i%bg.length]+',#ffffff)';
+    const inner = isUrl(g.icon) ? '' : esc(g.icon||'🦷');
+    return '<div class="polaroid" onclick="openTreat(\''+id+'\')">'+
+      '<div class="p-pin" style="background:radial-gradient(circle at 35% 30%,'+pin[i%pin.length]+',#3a3a3a)"></div>'+
+      '<div class="p-frame"><div class="p-img" style="'+imgStyle+'">'+inner+'</div>'+
+      '<div class="p-label">'+esc(g.t)+'</div></div></div>';
+  }).join('');
 }
 // Shortcut PUSAT dari Sheet (Type="Shortcut") -> muncul di Daily Shortcuts, di SEMUA desktop
 function loadShortcuts(){
@@ -617,7 +541,7 @@ let _loaded=false, _tries=0;
 async function loadAll(){
   try{
     await fetchData();
-    loadCampaigns(); loadEvents(); loadResources(); loadShortcuts();
+    loadCampaigns(); loadEvents(); loadResources(); loadShortcuts(); loadTreatments();
     _loaded=true;
     const u=document.getElementById('last-upd');
     if(u) u.textContent='Update: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
