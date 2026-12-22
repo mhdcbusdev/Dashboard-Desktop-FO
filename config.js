@@ -6,5 +6,5 @@
 //  dengan KEY di Apps Script, yaitu mhdcfo2026).
 // ============================================================
 window.MHDC_CONFIG = {
-  DATA_URL: 'https://script.google.com/macros/s/AKfycbwB3DNIBljaddCHuKXjdYGr9o1njH5Xj6E1XPaf78Dk4ka2doEyddDgG5VQiS9iZgjj/exec?key=mhdcfo2026'
+  DATA_URL: 'https://script.google.com/macros/s/AKfycbxJ4z96WaZovY3DTdsU9r9dPGUw2tI5QX_TbYMkbBxj66iO0gkYh0NRfJ3fP0qCPfbt/exec?key=mhdcfo2026'
 };
