@@ -571,119 +571,78 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 </script>
 
 <script>
-// ════ SHAREPOINT LIVE DATA ════
-const SP_BASE = "https://ptmhdc-my.sharepoint.com/personal/research_development_mhdc_co_id/_api/lists/getbytitle('MHDC%20Desktop')/items";
-const SP_H = { 'Accept': 'application/json;odata=nometadata' };
+// ════════════════════════════════════════════════════════════
+//  LIVE DATA — dari Google Sheet (lewat Apps Script Web App)
+//  ⬇️ GANTI baris di bawah dengan URL /exec Apps Script kamu:
+// ════════════════════════════════════════════════════════════
+const DATA_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_EXEC';
 
-function fmtDate(s) {
-  if (!s) return '';
-  const d = new Date(s);
-  if (isNaN(d)) return '';
-  return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()];
+const CT = 'Type';   // kolom jenis di Google Sheet: Campaign / Event / Resource
+let ALL = [];
+
+const isActive = v => v===1 || v===true || v==='Yes' || v==='yes' || v==='YES' || v==='active';
+
+async function fetchData(){
+  // cache-buster + no-store WAJIB, kalau tidak browser baca data lama
+  const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache:'no-store' });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const j = await res.json();
+  ALL = j.value || j.items || (Array.isArray(j) ? j : []);
 }
-function statusBadge(s) {
-  if (s==='active') return '<div class="camp-tag tag-active">● Aktif</div>';
-  if (s==='soon')   return '<div class="camp-tag tag-soon">◎ Coming soon</div>';
-  return '';
+const pick = type => ALL
+  .filter(i => (i[CT]||i.Type||i.ContectType||i['Contect_x0020_Type'])===type && isActive(i.IsActive))
+  .sort((a,b)=>(Number(a.SortOrder)||0)-(Number(b.SortOrder)||0));
+
+function fmtDate(s){ if(!s) return ''; const d=new Date(s); if(isNaN(d)) return '';
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]; }
+function statusBadge(s){ if(s==='active') return '<div class="camp-tag tag-active">● Aktif</div>';
+  if(s==='soon') return '<div class="camp-tag tag-soon">◎ Coming soon</div>'; return ''; }
+
+function loadCampaigns(){
+  const items=pick('Campaign'); if(!items.length) return;
+  const f=items.find(i=>i.IsFeatured===true||i.IsFeatured==='Yes')||items[0];
+  document.querySelector('.feat-nm').textContent=f.Title;
+  document.querySelector('.feat-period').textContent=(f.Subtitle||'')+
+    (f.StartDate?' · '+fmtDate(f.StartDate):'')+(f.EndDate?' – '+fmtDate(f.EndDate):'');
+  if(f.FeaturedImage){const w=document.querySelector('.feat-card');
+    w.style.backgroundImage='url('+f.FeaturedImage+')';w.style.backgroundSize='cover';w.style.backgroundPosition='center';}
+  if(f.URL){const fc=document.querySelector('.feat-card');fc.style.cursor='pointer';fc.onclick=()=>window.open(f.URL,'_blank');}
+  const rest=items.filter(i=>i!==f);
+  if(rest.length) document.querySelector('.camp-list').innerHTML=rest.map(it=>
+    '<a class="camp-item" href="'+(it.URL||'#')+'" target="_blank"><div class="camp-dot '+(it.Status==='active'?'g':'y')+'"></div>'+
+    '<div class="camp-info"><div class="camp-nm">'+it.Title+'</div><div class="camp-period">'+(it.Subtitle||'')+'</div>'+
+    statusBadge(it.Status)+'</div></a>').join('');
 }
-
-async function fetchSP(filter) {
-  const url = SP_BASE + '?$filter=' + encodeURIComponent(filter) + '&$orderby=SortOrder asc&$top=50';
-  const res = await fetch(url, { headers: SP_H, credentials: 'include' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return (await res.json()).value || [];
+function loadEvents(){
+  const items=pick('Event'); if(!items.length) return;
+  document.querySelector('.act-list').innerHTML=items.map(it=>{
+    const d=it.StartDate?new Date(it.StartDate):null;
+    const ok=d&&!isNaN(d);
+    const day=ok?String(d.getDate()).padStart(2,'0'):'--';
+    const mon=ok?['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]:'---';
+    return '<div class="act-item"><div class="act-date-box"><div class="act-d">'+day+'</div><div class="act-m">'+mon+
+      '</div></div><div class="act-info"><div class="act-nm">'+it.Title+'</div><div class="act-desc">'+(it.Subtitle||'')+'</div></div></div>';
+  }).join('');
 }
-
-// Note: SharePoint encodes "Contect Type" as "Contect_x0020_Type" in API
-const CT = 'Contect_x0020_Type';
-
-async function loadCampaigns() {
-  try {
-    const items = await fetchSP(CT + " eq 'Campaign' and IsActive eq 1");
-    if (!items.length) return;
-    const featured = items.find(i => i.IsFeatured === true) || items[0];
-    // Update featured card
-    document.querySelector('.feat-nm').textContent = featured.Title;
-    document.querySelector('.feat-period').textContent =
-      (featured.Subtitle || '') +
-      (featured.StartDate ? ' · ' + fmtDate(featured.StartDate) : '') +
-      (featured.EndDate   ? ' – ' + fmtDate(featured.EndDate) : '');
-    // Featured image
-    if (featured.FeaturedImage) {
-      const wrap = document.querySelector('.feat-card');
-      wrap.style.backgroundImage = 'url(' + featured.FeaturedImage + ')';
-      wrap.style.backgroundSize = 'cover';
-      wrap.style.backgroundPosition = 'center';
-    }
-    // Featured link
-    if (featured.URL) {
-      const fc = document.querySelector('.feat-card');
-      fc.style.cursor = 'pointer';
-      fc.onclick = () => window.open(featured.URL, '_blank');
-    }
-    // Other campaigns
-    const rest = items.filter(i => i !== featured);
-    if (rest.length) {
-      document.querySelector('.camp-list').innerHTML = rest.map(it =>
-        '<a class="camp-item" href="' + (it.URL||'#') + '" target="_blank">' +
-        '<div class="camp-dot ' + (it.Status==='active'?'g':'y') + '"></div>' +
-        '<div class="camp-info"><div class="camp-nm">' + it.Title + '</div>' +
-        '<div class="camp-period">' + (it.Subtitle||'') + '</div>' +
-        statusBadge(it.Status) + '</div></a>'
-      ).join('');
-    }
-  } catch(e) { console.warn('[SP] Campaign:', e.message); }
+function loadResources(){
+  const items=pick('Resource'); if(!items.length) return;
+  const icons=['🦷','📖','💬','📂','📋'], cls=['folder-cat','folder-sop','folder-comm','folder-cat','folder-sop'];
+  document.querySelector('.folders-row').innerHTML=items.map((it,i)=>
+    '<a class="folder '+(cls[i]||'folder-cat')+'" href="'+(it.URL||'#')+'" target="_blank"><div class="folder-body"><div class="folder-tab"></div>'+
+    '<div class="folder-shape"><div class="folder-icon-wrap">'+(icons[i]||'📂')+'</div><div class="folder-txt"><div class="folder-nm">'+it.Title+
+    '</div><div class="folder-sub">'+(it.Subtitle||'')+'</div></div><div class="folder-arr">›</div></div></div></a>').join('');
 }
-
-async function loadEvents() {
-  try {
-    const items = await fetchSP(CT + " eq 'Event' and IsActive eq 1");
-    if (!items.length) return;
-    document.querySelector('.act-list').innerHTML = items.map(it => {
-      const d = it.StartDate ? new Date(it.StartDate) : null;
-      const day = d ? String(d.getDate()).padStart(2,'0') : '--';
-      const mon = d ? ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()] : '---';
-      return '<div class="act-item">' +
-        '<div class="act-date-box"><div class="act-d">' + day + '</div><div class="act-m">' + mon + '</div></div>' +
-        '<div class="act-info"><div class="act-nm">' + it.Title + '</div>' +
-        '<div class="act-desc">' + (it.Subtitle||'') + '</div></div></div>';
-    }).join('');
-  } catch(e) { console.warn('[SP] Events:', e.message); }
+async function loadAll(){
+  try{
+    await fetchData();
+    loadCampaigns(); loadEvents(); loadResources();
+    const u=document.getElementById('last-upd');
+    if(u) u.textContent='Update: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ console.warn('[DATA]', e.message); }   // gagal = biarkan isi default tampil
 }
-
-async function loadResources() {
-  try {
-    const items = await fetchSP(CT + " eq 'Resource' and IsActive eq 1");
-    if (!items.length) return;
-    const icons  = ['🦷','📖','💬','📂','📋'];
-    const cls    = ['folder-cat','folder-sop','folder-comm','folder-cat','folder-sop'];
-    document.querySelector('.folders-row').innerHTML = items.map((it,i) =>
-      '<a class="folder ' + (cls[i]||'folder-cat') + '" href="' + (it.URL||'#') + '" target="_blank">' +
-      '<div class="folder-body"><div class="folder-tab"></div>' +
-      '<div class="folder-shape">' +
-      '<div class="folder-icon-wrap">' + (icons[i]||'📂') + '</div>' +
-      '<div class="folder-txt"><div class="folder-nm">' + it.Title + '</div>' +
-      '<div class="folder-sub">' + (it.Subtitle||'') + '</div></div>' +
-      '<div class="folder-arr">›</div></div></div></a>'
-    ).join('');
-  } catch(e) { console.warn('[SP] Resources:', e.message); }
-}
-
-async function checkStatus() {
-  const el = document.getElementById('sp-status');
-  try {
-    await fetchSP(CT + " eq 'Campaign'");
-    if (el) { el.textContent = '🟢 Live dari SharePoint'; el.style.color = '#50A870'; }
-  } catch {
-    if (el) { el.textContent = '🔴 Login M365 diperlukan'; el.style.color = '#E05060'; }
-  }
-}
-
-function loadAll() { loadCampaigns(); loadEvents(); loadResources(); }
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', ()=>{
   loadAll();
-  checkStatus();
-  setInterval(loadAll, 5 * 60 * 1000);
+  setInterval(loadAll, 5*60*1000);   // auto-refresh tiap 5 menit
 });
 </script>
 </body>
