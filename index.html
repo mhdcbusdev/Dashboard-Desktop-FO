@@ -587,13 +587,14 @@ const isActive = v => v===1 || v===true || v==='Yes' || v==='yes' || v==='YES' |
 
 async function fetchData(){
   // cache-buster + no-store WAJIB, kalau tidak browser baca data lama
-  const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache:'no-store' });
+  const sep = DATA_URL.indexOf('?') > -1 ? '&' : '?';   // kalau URL sudah ada ?key=, pakai &
+  const res = await fetch(DATA_URL + sep + 't=' + Date.now(), { cache:'no-store' });
   if(!res.ok) throw new Error('HTTP ' + res.status);
   const j = await res.json();
   ALL = j.value || j.items || (Array.isArray(j) ? j : []);
 }
 const pick = type => ALL
-  .filter(i => (i[CT]||i.Type||i.ContectType||i['Contect_x0020_Type'])===type && isActive(i.IsActive))
+  .filter(i => (i['Type']||i['Contect Type']||i.ContectType||i['Contect_x0020_Type'])===type && isActive(i.IsActive))
   .sort((a,b)=>(Number(a.SortOrder)||0)-(Number(b.SortOrder)||0));
 
 function fmtDate(s){ if(!s) return ''; const d=new Date(s); if(isNaN(d)) return '';
