@@ -328,8 +328,7 @@ body::before {
 
     <div class="branch-row">
       <span class="branch-label">Shortcut Cabang</span>
-      <div id="branch-chips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div>
-      <button class="btn-add-sc" onclick="openScModal()">+ Tambah Shortcut</button>
+      <div id="branch-chips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1"></div>
     </div>
   </div>
 
@@ -443,13 +442,15 @@ function scSave(list){try{localStorage.setItem(SC_KEY,JSON.stringify(list));}cat
 function scRender(){
   const box=document.getElementById('branch-chips'); if(!box) return;
   const list=scLoad();
-  box.innerHTML=list.map((s,i)=>{
+  const chips=list.map((s,i)=>{
     const col=SC_C[i%SC_C.length], letter=esc((s.nm||'?').charAt(0).toUpperCase());
     return '<a class="sc-chip" href="'+esc(s.url||'#')+'" target="_blank">'+
       '<div class="sc-dot" style="background:'+col+'">'+letter+'</div>'+
       '<span class="sc-nm">'+esc(s.nm)+'</span>'+
       '<button class="sc-del" onclick="rmSc(event,'+i+')">✕</button></a>';
   }).join('');
+  // tombol "+ Tambah Shortcut" ikut di akhir, jadi chip baru selalu nyambung sebaris
+  box.innerHTML=chips+'<button class="btn-add-sc" onclick="openScModal()">+ Tambah Shortcut</button>';
 }
 function openScModal(){document.getElementById('sc-modal').classList.add('open');document.getElementById('sc-nm').focus();}
 function closeSCM(e){if(e.target===document.getElementById('sc-modal'))document.getElementById('sc-modal').classList.remove('open');}
@@ -596,11 +597,27 @@ function loadResources(){
     '<div class="folder-shape"><div class="folder-icon-wrap">'+(icons[i]||'📂')+'</div><div class="folder-txt"><div class="folder-nm">'+it.Title+
     '</div><div class="folder-sub">'+(it.Subtitle||'')+'</div></div><div class="folder-arr">›</div></div></div></a>').join('');
 }
+// Shortcut PUSAT dari Sheet (Type="Shortcut") -> muncul di Daily Shortcuts, di SEMUA desktop
+function loadShortcuts(){
+  const row=document.querySelector('.app-row'); if(!row) return;
+  row.querySelectorAll('.app-dyn').forEach(el=>el.remove());   // bersihkan yang lama dulu
+  const items=pick('Shortcut'); if(!items.length) return;
+  const colors=['#E09040','#5090D0','#50A870','#9070D0','#E05060','#20A0A0','#D08020'];
+  items.forEach((it,i)=>{
+    const col=colors[i%colors.length];
+    const letter=esc(String(it.Title||'?').trim().charAt(0).toUpperCase());
+    const a=document.createElement('a');
+    a.className='app-btn app-dyn'; a.href=it.URL||'#'; a.target='_blank';
+    a.innerHTML='<div class="app-sq" style="background:'+col+';font-size:18px">'+letter+'</div>'+
+                '<div class="app-nm">'+esc(it.Title)+'</div>';
+    row.appendChild(a);
+  });
+}
 let _loaded=false, _tries=0;
 async function loadAll(){
   try{
     await fetchData();
-    loadCampaigns(); loadEvents(); loadResources();
+    loadCampaigns(); loadEvents(); loadResources(); loadShortcuts();
     _loaded=true;
     const u=document.getElementById('last-upd');
     if(u) u.textContent='Update: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
