@@ -337,36 +337,7 @@ body::before {
   <div>
     <div class="sec-title">Resource Center</div>
     <div class="folders-row">
-      <a class="folder folder-cat" href="https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools" target="_blank">
-        <div class="folder-body">
-          <div class="folder-tab"></div>
-          <div class="folder-shape">
-            <div class="folder-icon-wrap">🦷</div>
-            <div class="folder-txt"><div class="folder-nm">Catalog</div><div class="folder-sub">Informasi layanan</div></div>
-            <div class="folder-arr">›</div>
-          </div>
-        </div>
-      </a>
-      <a class="folder folder-sop" href="https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools" target="_blank">
-        <div class="folder-body">
-          <div class="folder-tab"></div>
-          <div class="folder-shape">
-            <div class="folder-icon-wrap">📖</div>
-            <div class="folder-txt"><div class="folder-nm">SOP & Dokumen</div><div class="folder-sub">Panduan operasional</div></div>
-            <div class="folder-arr">›</div>
-          </div>
-        </div>
-      </a>
-      <a class="folder folder-comm" href="https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools" target="_blank">
-        <div class="folder-body">
-          <div class="folder-tab"></div>
-          <div class="folder-shape">
-            <div class="folder-icon-wrap">💬</div>
-            <div class="folder-txt"><div class="folder-nm">Comm Tools</div><div class="folder-sub">Komunikasi pasien</div></div>
-            <div class="folder-arr">›</div>
-          </div>
-        </div>
-      </a>
+      <div style="padding:10px 2px;color:var(--text-muted);font-size:11px">Memuat resource…</div>
     </div>
   </div>
 
@@ -378,40 +349,18 @@ body::before {
   <div class="feat-card">
     <div class="feat-left">
       <div class="feat-eye">Featured Campaign</div>
-      <div class="feat-nm">December Special</div>
-      <div class="feat-period">1 – 31 Desember 2026</div>
+      <div class="feat-nm">Memuat…</div>
+      <div class="feat-period"></div>
     </div>
     <div class="feat-emoji">🎁</div>
   </div>
   <div class="sec-label">Semua Campaign</div>
   <div class="camp-list">
-    <a class="camp-item" href="#" target="_blank">
-      <div class="camp-dot g"></div>
-      <div class="camp-info"><div class="camp-nm">Free Konsultasi Myobrace</div><div class="camp-period">s/d 20 Desember</div><div class="camp-tag tag-active">● Aktif</div></div>
-    </a>
-    <a class="camp-item" href="#" target="_blank">
-      <div class="camp-dot g"></div>
-      <div class="camp-info"><div class="camp-nm">Paket Family Scaling</div><div class="camp-period">Desember 2026</div><div class="camp-tag tag-active">● Aktif</div></div>
-    </a>
-    <a class="camp-item" href="#" target="_blank">
-      <div class="camp-dot y"></div>
-      <div class="camp-info"><div class="camp-nm">Promo Tahun Baru</div><div class="camp-period">Coming soon · Januari 2027</div><div class="camp-tag tag-soon">◎ Coming soon</div></div>
-    </a>
+    <div style="padding:10px 0;color:var(--text-muted);font-size:11px">Memuat campaign…</div>
   </div>
   <div class="sec-label">Upcoming Activities</div>
   <div class="act-list">
-    <div class="act-item">
-      <div class="act-date-box"><div class="act-d">18</div><div class="act-m">Des</div></div>
-      <div class="act-info"><div class="act-nm">Training Bulanan</div><div class="act-desc">14.00 · Ops</div></div>
-    </div>
-    <div class="act-item">
-      <div class="act-date-box"><div class="act-d">20</div><div class="act-m">Des</div></div>
-      <div class="act-info"><div class="act-nm">Deadline Free Konsultasi</div><div class="act-desc">Myobrace — berakhir</div></div>
-    </div>
-    <div class="act-item">
-      <div class="act-date-box"><div class="act-d">01</div><div class="act-m">Jan</div></div>
-      <div class="act-info"><div class="act-nm">Update Tarif Scaling</div><div class="act-desc">Berlaku mulai 2027</div></div>
-    </div>
+    <div style="padding:8px 0;color:var(--text-muted);font-size:11px">Memuat kegiatan…</div>
   </div>
 </div>
 
@@ -485,25 +434,36 @@ function addNote(){
 }
 function delNote(b){b.closest('.sticky').remove();}
 
-// Shortcuts
+// Shortcuts — tersimpan PERMANEN di tiap laptop (localStorage), tidak hilang saat Chrome ditutup
 const SC_C=['#E09040','#5090D0','#50A870','#9070D0','#E05060','#D08020'];
-let sci=0;
+const SC_KEY='mhdc_shortcuts_v1';
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function scLoad(){try{return JSON.parse(localStorage.getItem(SC_KEY)||'[]');}catch(e){return [];}}
+function scSave(list){try{localStorage.setItem(SC_KEY,JSON.stringify(list));}catch(e){}}
+function scRender(){
+  const box=document.getElementById('branch-chips'); if(!box) return;
+  const list=scLoad();
+  box.innerHTML=list.map((s,i)=>{
+    const col=SC_C[i%SC_C.length], letter=esc((s.nm||'?').charAt(0).toUpperCase());
+    return '<a class="sc-chip" href="'+esc(s.url||'#')+'" target="_blank">'+
+      '<div class="sc-dot" style="background:'+col+'">'+letter+'</div>'+
+      '<span class="sc-nm">'+esc(s.nm)+'</span>'+
+      '<button class="sc-del" onclick="rmSc(event,'+i+')">✕</button></a>';
+  }).join('');
+}
 function openScModal(){document.getElementById('sc-modal').classList.add('open');document.getElementById('sc-nm').focus();}
 function closeSCM(e){if(e.target===document.getElementById('sc-modal'))document.getElementById('sc-modal').classList.remove('open');}
 function saveShortcut(){
   const nm=document.getElementById('sc-nm').value.trim();
   const url=document.getElementById('sc-url').value.trim();
   if(!nm)return;
-  const col=SC_C[sci%SC_C.length]; sci++;
-  const letter=nm.charAt(0).toUpperCase();
-  const a=document.createElement('a');a.className='sc-chip';a.href=url||'#';a.target='_blank';
-  a.innerHTML=`<div class="sc-dot" style="background:${col}">${letter}</div><span class="sc-nm">${nm}</span><button class="sc-del" onclick="rmSc(event,this)">✕</button>`;
-  document.getElementById('branch-chips').appendChild(a);
+  const list=scLoad(); list.push({nm:nm,url:url}); scSave(list); scRender();
   document.getElementById('sc-nm').value='';document.getElementById('sc-url').value='';
   document.getElementById('sc-modal').classList.remove('open');
 }
-function rmSc(e,b){e.preventDefault();e.stopPropagation();b.closest('.sc-chip').remove();}
+function rmSc(e,idx){e.preventDefault();e.stopPropagation();const list=scLoad();list.splice(idx,1);scSave(list);scRender();}
 document.getElementById('sc-url').addEventListener('keydown',e=>{if(e.key==='Enter')saveShortcut();});
+scRender();  // tampilkan shortcut tersimpan saat halaman dibuka
 
 // Treatments
 const COMM='https://ptmhdc-my.sharepoint.com/my?id=%2Fpersonal%2Fbusiness_dev_mhdc_co_id%2FDocuments%2FCommunication%20Tools';
@@ -636,13 +596,25 @@ function loadResources(){
     '<div class="folder-shape"><div class="folder-icon-wrap">'+(icons[i]||'📂')+'</div><div class="folder-txt"><div class="folder-nm">'+it.Title+
     '</div><div class="folder-sub">'+(it.Subtitle||'')+'</div></div><div class="folder-arr">›</div></div></div></a>').join('');
 }
+let _loaded=false, _tries=0;
 async function loadAll(){
   try{
     await fetchData();
     loadCampaigns(); loadEvents(); loadResources();
+    _loaded=true;
     const u=document.getElementById('last-upd');
     if(u) u.textContent='Update: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){ console.warn('[DATA]', e.message); }   // gagal = biarkan isi default tampil
+  }catch(e){
+    console.warn('[DATA]', e.message);
+    _tries++;
+    if(!_loaded){                                   // belum pernah sukses:
+      if(_tries<4){ setTimeout(loadAll, 4000); }    // coba lagi cepat (tiap 4 detik)
+      else{                                         // nyerah sementara -> pesan netral
+        const msg='<div style="padding:10px 0;color:var(--text-muted);font-size:11px">Data belum bisa dimuat…</div>';
+        const cl=document.querySelector('.camp-list'); if(cl) cl.innerHTML=msg;
+      }
+    }
+  }
 }
 document.addEventListener('DOMContentLoaded', ()=>{
   loadAll();
