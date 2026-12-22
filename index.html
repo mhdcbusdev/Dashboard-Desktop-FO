@@ -570,12 +570,15 @@ function closeTM(e){if(e.target===document.getElementById('treat-modal'))documen
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));});
 </script>
 
+<!-- Konfigurasi (URL data) dipisah ke config.js -->
+<script src="config.js"></script>
+
 <script>
 // ════════════════════════════════════════════════════════════
 //  LIVE DATA — dari Google Sheet (lewat Apps Script Web App)
-//  ⬇️ GANTI baris di bawah dengan URL /exec Apps Script kamu:
+//  URL /exec diatur di config.js, bukan di sini.
 // ════════════════════════════════════════════════════════════
-const DATA_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_EXEC';
+const DATA_URL = (window.MHDC_CONFIG && window.MHDC_CONFIG.DATA_URL) || '';
 
 const CT = 'Type';   // kolom jenis di Google Sheet: Campaign / Event / Resource
 let ALL = [];
