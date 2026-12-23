@@ -215,13 +215,8 @@ body::before {
     <span>Catatan Tim</span>
     <button class="btn-add-note" onclick="addNote()">+</button>
   </div>
-  <div class="stickies" id="stickies">
-    <div class="sticky y" style="transform:rotate(-1.3deg)">
-      <div class="sticky-tape"></div>
-      <textarea class="sticky-text">Semangat bekerja, team! 🤩</textarea>
-      <button class="sticky-del" onclick="delNote(this)">✕</button>
-    </div>
-  </div>
+  <!-- Catatan Tim diisi oleh renderNotes() dari localStorage (tersimpan per laptop) -->
+  <div class="stickies" id="stickies"></div>
 </div>
 
 <!-- MAIN -->
@@ -321,19 +316,35 @@ function tick(){
 tick(); setInterval(tick,1000);
 (function(){var _u=document.getElementById('last-upd'); if(_u) _u.textContent='Update: '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});})();
 
-// Notes
-const NC=['y','p','b','g'],NR=['-1.3deg','1deg','-0.6deg','1.4deg'];
-let ni=0;
-function addNote(){
-  const c=NC[ni%NC.length],r=NR[ni%NR.length]; ni++;
-  const d=document.createElement('div'); d.className='sticky '+c; d.style.transform='rotate('+r+')';
-  if(ni%2===0){const t=document.createElement('div');t.className='sticky-tape';d.appendChild(t);}
-  else{const p=document.createElement('div');p.className='sticky-pin';p.style.background='radial-gradient(circle at 35% 30%,#FFE566,#C0960A)';d.appendChild(p);}
-  const ta=document.createElement('textarea');ta.className='sticky-text';ta.placeholder='Tulis catatan...';d.appendChild(ta);
-  const b=document.createElement('button');b.className='sticky-del';b.textContent='✕';b.onclick=function(){delNote(this);};d.appendChild(b);
-  document.getElementById('stickies').appendChild(d);ta.focus();
+// Notes (Catatan Tim) — tersimpan PERMANEN per laptop (localStorage)
+const NC=['y','p','b','g'], NR=['-1.3deg','1deg','-0.6deg','1.4deg'];
+const NOTE_KEY='mhdc_notes_v1';
+function noteLoad(){ try{ const a=JSON.parse(localStorage.getItem(NOTE_KEY)); return Array.isArray(a)?a:null; }catch(e){ return null; } }
+function noteSave(list){ try{ localStorage.setItem(NOTE_KEY, JSON.stringify(list)); }catch(e){} }
+function getNotes(){
+  let list=noteLoad();
+  if(list===null){ list=[{t:'Semangat bekerja, team! 🤩',c:0}]; noteSave(list); }  // default saat pertama kali
+  return list;
 }
-function delNote(b){b.closest('.sticky').remove();}
+function renderNotes(){
+  const box=document.getElementById('stickies'); if(!box) return;
+  const list=getNotes();
+  box.innerHTML=list.map((n,i)=>{
+    const c=NC[(n.c||0)%NC.length], r=NR[i%NR.length];
+    const tape = (i%2===0) ? '<div class="sticky-tape"></div>'
+                           : '<div class="sticky-pin" style="background:radial-gradient(circle at 35% 30%,#FFE566,#C0960A)"></div>';
+    return '<div class="sticky '+c+'" style="transform:rotate('+r+')">'+tape+
+      '<textarea class="sticky-text" oninput="noteEdit('+i+',this.value)" placeholder="Tulis catatan...">'+esc(n.t||'')+'</textarea>'+
+      '<button class="sticky-del" onclick="delNote('+i+')">✕</button></div>';
+  }).join('');
+}
+function noteEdit(i,val){ const list=getNotes(); if(list[i]){ list[i].t=val; noteSave(list); } }
+function addNote(){
+  const list=getNotes(); list.push({t:'',c:list.length%NC.length}); noteSave(list); renderNotes();
+  const tas=document.querySelectorAll('#stickies .sticky-text'); if(tas.length) tas[tas.length-1].focus();
+}
+function delNote(i){ const list=getNotes(); list.splice(i,1); noteSave(list); renderNotes(); }
+renderNotes();  // tampilkan catatan tersimpan saat halaman dibuka
 
 // Shortcuts — tersimpan PERMANEN di tiap laptop (localStorage), tidak hilang saat Chrome ditutup
 const SC_C=['#E09040','#5090D0','#50A870','#9070D0','#E05060','#D08020'];
