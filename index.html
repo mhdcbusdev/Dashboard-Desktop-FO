@@ -92,6 +92,10 @@ body::before {
 .app-ge     { background:linear-gradient(145deg,#208050,#105830); }
 .app-sop    { background:linear-gradient(145deg,#8060D0,#5838A8); }
 .app-nm { font-size:9.5px; font-weight:600; color:var(--text-soft); text-align:center; line-height:1.2; }
+.app-btn.app-local { position:relative; }
+.app-del { position:absolute; top:-3px; right:6px; width:15px; height:15px; border-radius:50%; background:rgba(74,60,46,0.55); border:none; color:#fff; font-size:8px; cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1; padding:0; }
+.app-btn.app-local:hover .app-del { display:flex; }
+.app-addsq { background:transparent !important; border:2px dashed var(--border); color:var(--text-muted) !important; font-size:22px !important; box-shadow:none !important; }
 
 /* BRANCH SHORTCUTS */
 .branch-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-soft); }
@@ -237,33 +241,8 @@ body::before {
       <div class="launcher-title">Daily Shortcuts</div>
       <div class="launcher-sub">Your everyday work essentials</div>
     </div>
-    <div class="app-row">
-      <a class="app-btn" href="https://klinik.mnet.web.id/" target="_blank">
-        <div class="app-sq" style="background:linear-gradient(145deg,#F0A030,#D47820);font-size:18px">M</div>
-        <div class="app-nm">New Mnet</div>
-      </a>
-      <a class="app-btn" href="https://admisi.mnet.web.id/" target="_blank">
-        <div class="app-sq" style="background:linear-gradient(145deg,#5055C8,#3A3FA8);font-size:18px">A</div>
-        <div class="app-nm">Mnet Admisi</div>
-      </a>
-      <a class="app-btn" href="https://kasir.mnet.web.id/" target="_blank">
-        <div class="app-sq" style="background:linear-gradient(145deg,#20B858,#148040);font-size:18px">K</div>
-        <div class="app-nm">Mnet Kasir</div>
-      </a>
-      <a class="app-btn" href="https://dokter.mnet.web.id/" target="_blank">
-        <div class="app-sq" style="background:linear-gradient(145deg,#8060D0,#5838A8);font-size:18px">D</div>
-        <div class="app-nm">Mnet Dokter</div>
-      </a>
-      <a class="app-btn" href="https://mhdcbusdev.github.io/Rapor-Gigi-Anak/input.html" target="_blank">
-        <div class="app-sq" style="background:linear-gradient(145deg,#E84060,#C01840);font-size:18px">R</div>
-        <div class="app-nm">Rapor Field Trip</div>
-      </a>
-    </div>
-
-    <div class="branch-row">
-      <span class="branch-label">Shortcut Cabang</span>
-      <div id="branch-chips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1"></div>
-    </div>
+    <!-- Semua shortcut diisi dari Google Sheet (Type=Shortcut) + lokal per-laptop, lihat renderShortcutTiles() -->
+    <div class="app-row"></div>
   </div>
 
   <!-- Resource Folders -->
@@ -362,32 +341,20 @@ const SC_KEY='mhdc_shortcuts_v1';
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function scLoad(){try{return JSON.parse(localStorage.getItem(SC_KEY)||'[]');}catch(e){return [];}}
 function scSave(list){try{localStorage.setItem(SC_KEY,JSON.stringify(list));}catch(e){}}
-function scRender(){
-  const box=document.getElementById('branch-chips'); if(!box) return;
-  const list=scLoad();
-  const chips=list.map((s,i)=>{
-    const col=SC_C[i%SC_C.length], letter=esc((s.nm||'?').charAt(0).toUpperCase());
-    return '<a class="sc-chip" href="'+esc(s.url||'#')+'" target="_blank">'+
-      '<div class="sc-dot" style="background:'+col+'">'+letter+'</div>'+
-      '<span class="sc-nm">'+esc(s.nm)+'</span>'+
-      '<button class="sc-del" onclick="rmSc(event,'+i+')">✕</button></a>';
-  }).join('');
-  // tombol "+ Tambah Shortcut" ikut di akhir, jadi chip baru selalu nyambung sebaris
-  box.innerHTML=chips+'<button class="btn-add-sc" onclick="openScModal()">+ Tambah Shortcut</button>';
-}
+// Tampilan shortcut (pusat + lokal) digambar oleh renderShortcutTiles() di blok data bawah,
+// supaya shortcut yang ditambah muncul di deretan Daily Shortcuts (atas), bukan di baris terpisah.
 function openScModal(){document.getElementById('sc-modal').classList.add('open');document.getElementById('sc-nm').focus();}
 function closeSCM(e){if(e.target===document.getElementById('sc-modal'))document.getElementById('sc-modal').classList.remove('open');}
 function saveShortcut(){
   const nm=document.getElementById('sc-nm').value.trim();
   const url=document.getElementById('sc-url').value.trim();
   if(!nm)return;
-  const list=scLoad(); list.push({nm:nm,url:url}); scSave(list); scRender();
+  const list=scLoad(); list.push({nm:nm,url:url}); scSave(list); renderShortcutTiles();
   document.getElementById('sc-nm').value='';document.getElementById('sc-url').value='';
   document.getElementById('sc-modal').classList.remove('open');
 }
-function rmSc(e,idx){e.preventDefault();e.stopPropagation();const list=scLoad();list.splice(idx,1);scSave(list);scRender();}
+function rmSc(e,idx){e.preventDefault();e.stopPropagation();const list=scLoad();list.splice(idx,1);scSave(list);renderShortcutTiles();}
 document.getElementById('sc-url').addEventListener('keydown',e=>{if(e.key==='Enter')saveShortcut();});
-scRender();  // tampilkan shortcut tersimpan saat halaman dibuka
 
 // Treatments — data dari Google Sheet (tab "Treatment"), diisi oleh loadTreatments() di bawah
 let TR_MAP={};
@@ -522,26 +489,41 @@ function loadTreatments(){
   }).join('');
 }
 // Shortcut PUSAT dari Sheet (Type="Shortcut") -> muncul di Daily Shortcuts, di SEMUA desktop
-function loadShortcuts(){
+// Gambar ikon shortcut di deretan Daily Shortcuts (atas): PUSAT (dari Sheet) lalu LOKAL (localStorage) + tombol Tambah
+function renderShortcutTiles(){
   const row=document.querySelector('.app-row'); if(!row) return;
-  row.querySelectorAll('.app-dyn').forEach(el=>el.remove());   // bersihkan yang lama dulu
-  const items=pick('Shortcut'); if(!items.length) return;
+  row.querySelectorAll('.app-dyn,.app-local,.app-add').forEach(el=>el.remove());
   const colors=['#E09040','#5090D0','#50A870','#9070D0','#E05060','#20A0A0','#D08020'];
-  items.forEach((it,i)=>{
-    const col=colors[i%colors.length];
-    const letter=esc(String(it.Title||'?').trim().charAt(0).toUpperCase());
-    const a=document.createElement('a');
-    a.className='app-btn app-dyn'; a.href=it.URL||'#'; a.target='_blank';
-    a.innerHTML='<div class="app-sq" style="background:'+col+';font-size:18px">'+letter+'</div>'+
-                '<div class="app-nm">'+esc(it.Title)+'</div>';
+  let ci=0;
+  // Shortcut PUSAT (dari Sheet, Type=Shortcut) — muncul di semua desktop
+  pick('Shortcut').forEach(it=>{
+    const col=colors[ci++%colors.length];
+    // ikon: kolom "Icon" (huruf, emoji, atau link gambar). Kalau kosong -> huruf pertama Title
+    const raw = it.Icon ? String(it.Icon).trim() : String(it.Title||'?').trim().charAt(0).toUpperCase();
+    const content = isUrl(raw) ? '<img src="'+esc(raw)+'" alt="" style="width:30px;height:30px;object-fit:contain">' : esc(raw);
+    const a=document.createElement('a'); a.className='app-btn app-dyn'; a.href=it.URL||'#'; a.target='_blank';
+    a.innerHTML='<div class="app-sq" style="background:'+col+';font-size:18px">'+content+'</div><div class="app-nm">'+esc(it.Title)+'</div>';
     row.appendChild(a);
   });
+  // Shortcut LOKAL (per laptop) + tombol hapus (muncul saat kursor di atasnya)
+  scLoad().forEach((s,i)=>{
+    const col=colors[ci++%colors.length], letter=esc(String(s.nm||'?').trim().charAt(0).toUpperCase());
+    const a=document.createElement('a'); a.className='app-btn app-local'; a.href=s.url||'#'; a.target='_blank';
+    a.innerHTML='<div class="app-sq" style="background:'+col+';font-size:18px">'+letter+'</div><div class="app-nm">'+esc(s.nm)+'</div>'+
+                '<button class="app-del" title="Hapus" onclick="rmSc(event,'+i+')">✕</button>';
+    row.appendChild(a);
+  });
+  // Tombol "+ Tambah" selalu di paling akhir deretan
+  const add=document.createElement('a'); add.className='app-btn app-add'; add.href='javascript:void(0)';
+  add.setAttribute('onclick','openScModal()');
+  add.innerHTML='<div class="app-sq app-addsq">+</div><div class="app-nm">Tambah</div>';
+  row.appendChild(add);
 }
 let _loaded=false, _tries=0;
 async function loadAll(){
   try{
     await fetchData();
-    loadCampaigns(); loadEvents(); loadResources(); loadShortcuts(); loadTreatments();
+    loadCampaigns(); loadEvents(); loadResources(); renderShortcutTiles(); loadTreatments();
     _loaded=true;
     const u=document.getElementById('last-upd');
     if(u) u.textContent='Update: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
@@ -558,6 +540,7 @@ async function loadAll(){
   }
 }
 document.addEventListener('DOMContentLoaded', ()=>{
+  renderShortcutTiles();   // shortcut lokal + tombol Tambah langsung tampil (sebelum data Sheet masuk)
   loadAll();
   setInterval(loadAll, 5*60*1000);   // auto-refresh tiap 5 menit
 });
