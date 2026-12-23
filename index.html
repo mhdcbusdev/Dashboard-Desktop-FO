@@ -404,6 +404,8 @@ let TREAT = [];      // data tab "Treatment"
 const isActive = v => v===1 || v===true || v==='Yes' || v==='yes' || v==='YES' || v==='active';
 const isUrl = s => /^https?:\/\//i.test(String(s||''));
 const slugify = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'x';
+// Bersihkan nilai Icon: gambar yang di-"insert in cell" terbaca jadi {} / "[object Object]" -> diabaikan
+const cleanIcon = v => { const s=(v==null)?'':String(v).trim(); return (!s||s==='[object Object]'||s==='{}') ? '' : s; };
 
 async function fetchData(){
   // cache-buster + no-store WAJIB, kalau tidak browser baca data lama
@@ -432,10 +434,10 @@ function loadCampaigns(){
   if(f.FeaturedImage){const w=document.querySelector('.feat-card');
     w.style.backgroundImage='url('+f.FeaturedImage+')';w.style.backgroundSize='cover';w.style.backgroundPosition='center';}
   // ikon/gambar featured: kolom "Icon" di Sheet -> emoji atau link gambar (https://...)
-  const emo=document.querySelector('.feat-emoji');
-  if(emo && f.Icon){ emo.innerHTML = isUrl(f.Icon)
-    ? '<img src="'+esc(f.Icon)+'" alt="" style="width:42px;height:42px;object-fit:contain">'
-    : esc(f.Icon); }
+  const emo=document.querySelector('.feat-emoji'); const fic=cleanIcon(f.Icon);
+  if(emo && fic){ emo.innerHTML = isUrl(fic)
+    ? '<img src="'+esc(fic)+'" alt="" style="width:42px;height:42px;object-fit:contain">'
+    : esc(fic); }
   if(f.URL){const fc=document.querySelector('.feat-card');fc.style.cursor='pointer';fc.onclick=()=>window.open(f.URL,'_blank');}
   const rest=items.filter(i=>i!==f);
   if(rest.length) document.querySelector('.camp-list').innerHTML=rest.map(it=>
@@ -468,15 +470,22 @@ function loadResources(){
 function loadTreatments(){
   const row=document.getElementById('treat-row'); if(!row) return;
   TR_MAP={};
-  const order=[], groups={};
+  const order=[], groups={}; let lastId=null;
   (TREAT||[]).forEach(r=>{
     if(r.IsActive!==undefined && r.IsActive!=='' && r.IsActive!==null && !isActive(r.IsActive)) return; // skip IsActive=No
-    const name=String(r.Treatment||'').trim(); if(!name) return;
-    const id=slugify(name);
-    if(!groups[id]){ groups[id]={t:name,b:(r.Badge||''),icon:(r.Icon||''),ord:(Number(r.CardOrder)||999),s:[]}; order.push(id); }
+    const name=String(r.Treatment||'').trim();
+    let id;
+    if(name){                                   // baris dengan nama treatment -> kartu baru / lanjut kartu sama
+      id=slugify(name);
+      if(!groups[id]){ groups[id]={t:name,b:(r.Badge||''),icon:(r.Icon||''),ord:(Number(r.CardOrder)||999),s:[]}; order.push(id); }
+      lastId=id;
+    } else {                                    // baris lanjutan (Treatment kosong) -> ikut treatment di atasnya
+      id=lastId;
+    }
+    if(!id) return;                             // belum ada treatment sama sekali
     const g=groups[id];
-    if(!g.b && r.Badge) g.b=r.Badge;
-    if(!g.icon && r.Icon) g.icon=r.Icon;
+    if(r.Badge && !g.b) g.b=r.Badge;
+    if(r.Icon && !g.icon) g.icon=r.Icon;
     if(g.ord===999 && r.CardOrder) g.ord=Number(r.CardOrder)||999;
     if(r.StepTitle || r.StepDesc){
       g.s.push({ n:(r.StepNo||g.s.length+1), nm:(r.StepTitle||''), d:(r.StepDesc||''),
@@ -489,10 +498,10 @@ function loadTreatments(){
   const bg=['#E0F5E8','#E0F0FF','#FFF0D8','#F0E8FF','#E8F0FF','#FFE8F0','#FDF5D0'];
   const pin=['#309060','#3070C0','#C07020','#7050C0','#3060C0','#C02040','#C0960A'];
   row.innerHTML=order.map((id,i)=>{
-    const g=groups[id];
-    const imgStyle = isUrl(g.icon) ? 'background:url('+esc(g.icon)+') center/cover'
-                                   : 'background:linear-gradient(145deg,'+bg[i%bg.length]+',#ffffff)';
-    const inner = isUrl(g.icon) ? '' : esc(g.icon||'🦷');
+    const g=groups[id]; const ic=cleanIcon(g.icon);
+    const imgStyle = isUrl(ic) ? 'background:url('+esc(ic)+') center/cover'
+                               : 'background:linear-gradient(145deg,'+bg[i%bg.length]+',#ffffff)';
+    const inner = isUrl(ic) ? '' : esc(ic||'🦷');
     return '<div class="polaroid" onclick="openTreat(\''+id+'\')">'+
       '<div class="p-pin" style="background:radial-gradient(circle at 35% 30%,'+pin[i%pin.length]+',#3a3a3a)"></div>'+
       '<div class="p-frame"><div class="p-img" style="'+imgStyle+'">'+inner+'</div>'+
@@ -509,8 +518,8 @@ function renderShortcutTiles(){
   // Shortcut PUSAT (dari Sheet, Type=Shortcut) — muncul di semua desktop
   pick('Shortcut').forEach(it=>{
     const col=colors[ci++%colors.length];
-    // ikon: kolom "Icon" (huruf, emoji, atau link gambar). Kalau kosong -> huruf pertama Title
-    const raw = it.Icon ? String(it.Icon).trim() : String(it.Title||'?').trim().charAt(0).toUpperCase();
+    // ikon: kolom "Icon" (huruf, emoji, atau link gambar). Kalau kosong/salah -> huruf pertama Title
+    const raw = cleanIcon(it.Icon) || String(it.Title||'?').trim().charAt(0).toUpperCase();
     const content = isUrl(raw) ? '<img src="'+esc(raw)+'" alt="" style="width:30px;height:30px;object-fit:contain">' : esc(raw);
     const a=document.createElement('a'); a.className='app-btn app-dyn'; a.href=it.URL||'#'; a.target='_blank';
     a.innerHTML='<div class="app-sq" style="background:'+col+';font-size:18px">'+content+'</div><div class="app-nm">'+esc(it.Title)+'</div>';
